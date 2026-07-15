@@ -52,7 +52,11 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
+  pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+elseif(NOT TARGET PkgConfig::GTK)
+  add_library(PkgConfig::GTK INTERFACE IMPORTED)
+endif()
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
@@ -72,7 +76,12 @@ set_target_properties(${BINARY_NAME}
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
-include(flutter/generated_plugins.cmake)
+set(PLUGIN_BUNDLED_LIBRARIES)
+if(EXISTS "${FLUTTER_MANAGED_DIR}/ephemeral/.plugin_symlinks")
+  include(flutter/generated_plugins.cmake)
+else()
+  message(WARNING "Flutter Linux plugin symlinks are missing. Run `flutter build linux` or `flutter run -d linux` to regenerate linux/flutter/ephemeral files.")
+endif()
 
 
 # === Installation ===
@@ -110,7 +119,8 @@ endforeach(bundled_library)
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"
    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
-   COMPONENT Runtime)
+   COMPONENT Runtime
+   OPTIONAL)
 
 # Fully re-copy the assets directory on each build to avoid having stale files
 # from a previous install.

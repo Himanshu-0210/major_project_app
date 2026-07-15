@@ -4,7 +4,15 @@ cmake_minimum_required(VERSION 3.10)
 set(EPHEMERAL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ephemeral")
 
 # Configuration provided via flutter tool.
-include(${EPHEMERAL_DIR}/generated_config.cmake)
+set(GENERATED_CONFIG "${EPHEMERAL_DIR}/generated_config.cmake")
+if(EXISTS "${GENERATED_CONFIG}")
+  include("${GENERATED_CONFIG}")
+else()
+  message(WARNING "Flutter Linux generated_config.cmake is missing. Run `flutter build linux` or `flutter run -d linux` to regenerate linux/flutter/ephemeral files.")
+  set(PROJECT_DIR "${CMAKE_SOURCE_DIR}/..")
+  set(FLUTTER_TARGET_PLATFORM "linux-x64")
+  set(FLUTTER_TOOL_ENVIRONMENT "")
+endif()
 
 # TODO: Move the rest of this into files in ephemeral. See
 # https://github.com/flutter/flutter/issues/57146.
@@ -22,9 +30,17 @@ endfunction()
 # === Flutter Library ===
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
-pkg_check_modules(GLIB REQUIRED IMPORTED_TARGET glib-2.0)
-pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
+  pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+  pkg_check_modules(GLIB REQUIRED IMPORTED_TARGET glib-2.0)
+  pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
+else()
+  foreach(pkg GTK GLIB GIO)
+    if(NOT TARGET PkgConfig::${pkg})
+      add_library(PkgConfig::${pkg} INTERFACE IMPORTED)
+    endif()
+  endforeach()
+endif()
 
 set(FLUTTER_LIBRARY "${EPHEMERAL_DIR}/libflutter_linux_gtk.so")
 
