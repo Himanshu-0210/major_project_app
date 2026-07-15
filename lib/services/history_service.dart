@@ -55,9 +55,8 @@ class HistoryService {
         history.removeRange(_maxHistorySize, history.length);
       }
       final prefs = await SharedPreferences.getInstance();
-      final historyJson = history
-          .map((entry) => jsonEncode(entry.toJson()))
-          .toList();
+      final historyJson =
+          history.map((entry) => jsonEncode(entry.toJson())).toList();
       await prefs.setStringList(_historyKey, historyJson);
     } catch (e) {
       // Handle error silently
@@ -86,7 +85,7 @@ class HistoryService {
     final history = await getHistory();
     final now = DateTime.now();
     final dailyCounts = <String, int>{};
-    
+
     for (var entry in history) {
       final daysDiff = now.difference(entry.timestamp).inDays;
       if (daysDiff < days) {
@@ -98,11 +97,10 @@ class HistoryService {
         dailyCounts[dateKey] = (dailyCounts[dateKey] ?? 0) + 1;
       }
     }
-    
+
     return dailyCounts.entries
         .map((e) => {'date': e.key, 'count': e.value})
         .toList()
       ..sort((a, b) => (a['date'] as String).compareTo(b['date'] as String));
   }
 }
-

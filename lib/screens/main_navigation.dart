@@ -35,7 +35,7 @@ class _MainNavigationState extends State<MainNavigation> {
           NavigationDestination(
             icon: Icon(Icons.camera_alt_outlined),
             selectedIcon: Icon(Icons.camera_alt),
-            label: 'Classify',
+            label: 'Scan',
           ),
           NavigationDestination(
             icon: Icon(Icons.history_outlined),
@@ -45,11 +45,10 @@ class _MainNavigationState extends State<MainNavigation> {
           NavigationDestination(
             icon: Icon(Icons.analytics_outlined),
             selectedIcon: Icon(Icons.analytics),
-            label: 'Statistics',
+            label: 'Impact',
           ),
         ],
       ),
     );
   }
 }
-

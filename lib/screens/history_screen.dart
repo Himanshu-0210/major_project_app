@@ -41,9 +41,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
 
     if (_selectedFilter != null && _selectedFilter!.isNotEmpty) {
-      filtered = filtered
-          .where((entry) => entry.label == _selectedFilter)
-          .toList();
+      filtered =
+          filtered.where((entry) => entry.label == _selectedFilter).toList();
     }
 
     return filtered;
@@ -57,7 +56,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Classification History'),
+        title: const Text('Scan History'),
         actions: [
           if (_history.isNotEmpty)
             IconButton(
@@ -103,7 +102,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     )
                   : null,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
             onChanged: (value) {
@@ -118,7 +117,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   _buildFilterChip('All', null),
-                  ..._uniqueLabels.map((label) => _buildFilterChip(label, label)),
+                  ..._uniqueLabels
+                      .map((label) => _buildFilterChip(label, label)),
                 ],
               ),
             ),
@@ -154,9 +154,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            _history.isEmpty
-                ? 'No classification history yet'
-                : 'No results found',
+            _history.isEmpty ? 'No scans yet' : 'No results found',
             style: TextStyle(
               fontSize: 18,
               color: Colors.grey[600],
@@ -165,7 +163,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           const SizedBox(height: 8),
           Text(
             _history.isEmpty
-                ? 'Start classifying items to see history here'
+                ? 'Classify an item to build your waste log'
                 : 'Try adjusting your search or filter',
             style: TextStyle(
               fontSize: 14,
@@ -198,7 +196,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
         leading: Container(
@@ -206,7 +204,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           height: 50,
           decoration: BoxDecoration(
             color: _getLabelColor(entry.label).withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             _getLabelIcon(entry.label),
@@ -314,7 +312,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Clear History'),
-        content: const Text('Are you sure you want to clear all classification history?'),
+        content: const Text(
+            'Are you sure you want to clear all classification history?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -334,10 +333,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       _loadHistory();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('History cleared')),
+          const SnackBar(content: Text('Scan history cleared')),
         );
       }
     }
   }
 }
-

@@ -1,78 +1,31 @@
-// import 'package:flutter/material.dart'; 
-
-// class TipsSection extends StatelessWidget {
-//   const TipsSection({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return const Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text('Recycling Tips', style: TextStyle(fontWeight: FontWeight.bold)),
-//         SizedBox(height: 8),
-//         Wrap(
-//           spacing: 8,
-//           runSpacing: 6,
-//           children: [
-//             TipChip(label: 'Plastic: Rinse & flatten bottles'),
-//             TipChip(label: 'Glass: Rinse & separate by color'),
-//             TipChip(label: 'Paper: Keep dry; remove staples'),
-//             TipChip(label: 'Metal: Rinse & crush cans'),
-//             TipChip(label: 'Organic: Compost if possible'),
-//           ],
-//         ),
-//       ],
-//     );
-//   }
-// }
-
-// class TipChip extends StatelessWidget {
-//   final String label;
-//   const TipChip({super.key, required this.label});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Chip(
-//       label: Text(label),
-//       backgroundColor: Colors.green.shade50,
-//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-//     );
-//   }
-// }
-
-
-
-
-
-
-
-
 import 'package:flutter/material.dart';
-import '../models/classification_model.dart';  // for Prediction
+import '../models/classification_model.dart';
 
-// Map from label -> recycling tips
 const Map<String, List<String>> _recyclingTipsByLabel = {
   'paper': [
     'Keep paper clean and dry before recycling.',
-    'Remove staples, tape, and plastic covers.',
+    'Remove tape, plastic covers, and heavy glue.',
   ],
   'cardboard': [
     'Flatten boxes to save bin space.',
-    'Remove plastic tape and labels if possible.',
+    'Keep greasy food packaging out of dry recycling.',
   ],
   'plastic': [
     'Rinse bottles and containers before recycling.',
-    'Check the plastic code to see if it’s recyclable in your area.',
+    'Check the plastic code used by your local recycler.',
   ],
   'metal': [
     'Rinse cans to remove food residue.',
     'Recycle only empty spray cans.',
   ],
   'glass': [
-    'Rinse glass containers.',
-    'Separate by color if required by your recycler.',
+    'Rinse glass containers before sorting.',
+    'Separate by color if your recycler asks for it.',
   ],
-  // add more labels matching your model classes if needed
+  'trash': [
+    'Bag non-recyclable waste securely.',
+    'Keep batteries, e-waste, and chemicals out of trash bins.',
+  ],
 };
 
 class TipsSection extends StatelessWidget {
@@ -86,8 +39,8 @@ class TipsSection extends StatelessWidget {
   List<String> _generateTips() {
     if (predictions.isEmpty) return [];
 
-    const int maxLabelsToUse = 2; // use top 3 predictions
-    final Set<String> tips = {};
+    const maxLabelsToUse = 2;
+    final tips = <String>{};
 
     for (final prediction in predictions.take(maxLabelsToUse)) {
       final labelKey = prediction.label.toLowerCase().trim();
@@ -104,33 +57,57 @@ class TipsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tips = _generateTips();
+    final scheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Recycling Tips',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+        Row(
+          children: [
+            Icon(Icons.tips_and_updates_rounded, color: scheme.secondary),
+            const SizedBox(width: 8),
+            const Text(
+              'Sorting Tips',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         if (tips.isEmpty)
           Text(
-            'Classify an item to see material-specific recycling tips.',
+            'Classify an item to see material-specific recycling guidance.',
             style: TextStyle(color: Colors.grey[700]),
           )
         else
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          Column(
             children: tips
                 .map(
-                  (tip) => Chip(
-                    label: Text(
-                      tip,
-                      style: const TextStyle(fontSize: 12),
+                  (tip) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 24,
+                          width: 24,
+                          decoration: BoxDecoration(
+                            color: scheme.secondary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: scheme.secondary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            tip,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )

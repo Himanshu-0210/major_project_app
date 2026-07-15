@@ -19,6 +19,7 @@ class ClassificationModel extends ChangeNotifier {
 
   bool modelLoaded = false;
   bool busy = false;
+  String? errorMessage;
 
   File? imageFile;
   List<Prediction> predictions = const [];
@@ -30,7 +31,10 @@ class ClassificationModel extends ChangeNotifier {
   Future<void> _init() async {
     try {
       final options = tfl.InterpreterOptions();
-      _interpreter = await tfl.Interpreter.fromAsset('assets/model.tflite', options: options);
+      _interpreter = await tfl.Interpreter.fromAsset(
+        'assets/model.tflite',
+        options: options,
+      );
       final labelsStr = await rootBundle.loadString('assets/labels.txt');
       labels = labelsStr
           .split('\n')
@@ -38,10 +42,13 @@ class ClassificationModel extends ChangeNotifier {
           .where((e) => e.isNotEmpty)
           .toList();
       modelLoaded = true;
+      errorMessage = null;
       notifyListeners();
-    } catch (_) {
+    } catch (error) {
       modelLoaded = false;
       labels = const [];
+      errorMessage =
+          'AI model could not be loaded. Check assets/model.tflite and labels.txt.';
       _interpreter?.close();
       _interpreter = null;
       notifyListeners();
@@ -51,27 +58,39 @@ class ClassificationModel extends ChangeNotifier {
   Future<void> setImage(File file) async {
     imageFile = file;
     predictions = const [];
+    errorMessage = null;
     notifyListeners();
   }
 
   Future<void> classify() async {
-    if (!modelLoaded || _interpreter == null || imageFile == null) return;
+    if (!modelLoaded || _interpreter == null || imageFile == null) {
+      errorMessage = modelLoaded
+          ? 'Pick an image before classifying.'
+          : 'The AI model is still loading. Try again in a moment.';
+      notifyListeners();
+      return;
+    }
+
     busy = true;
     predictions = const [];
+    errorMessage = null;
     notifyListeners();
+
     try {
       final input = await _preprocessImage(imageFile!);
-      final output = List.filled(labels.length, 0.0).reshape([1, labels.length]);
+      final output =
+          List.filled(labels.length, 0.0).reshape([1, labels.length]);
       _interpreter!.run(input, output);
-      final probs = List<double>.from((output.first as List).map((e) => (e as num).toDouble()));
+      final probs = List<double>.from(
+        (output.first as List).map((e) => (e as num).toDouble()),
+      );
       final items = <Prediction>[];
       for (int i = 0; i < probs.length && i < labels.length; i++) {
         items.add(Prediction(label: labels[i], confidence: probs[i]));
       }
       items.sort((a, b) => b.confidence.compareTo(a.confidence));
       predictions = items;
-      
-      // Save to history if we have a valid prediction
+
       if (items.isNotEmpty && items.first.confidence > 0.1) {
         await _historyService.addToHistory(
           ClassificationHistory(
@@ -82,8 +101,10 @@ class ClassificationModel extends ChangeNotifier {
           ),
         );
       }
-    } catch (_) {
-      predictions = const [Prediction(label: 'Error', confidence: 1.0)];
+    } catch (error) {
+      predictions = const [];
+      errorMessage =
+          'Classification failed. Try another image with the object centered.';
     } finally {
       busy = false;
       notifyListeners();
@@ -96,7 +117,8 @@ class ClassificationModel extends ChangeNotifier {
     if (decoded == null) {
       throw Exception('Invalid image');
     }
-    final resized = img.copyResize(decoded, width: inputSize, height: inputSize);
+    final resized =
+        img.copyResize(decoded, width: inputSize, height: inputSize);
     final input = List.generate(
       1,
       (_) => List.generate(
@@ -116,7 +138,7 @@ class ClassificationModel extends ChangeNotifier {
       }
     }
     return input;
-  } 
+  }
 
   @override
   void dispose() {

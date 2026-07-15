@@ -11,6 +11,6 @@ void main() {
         child: const WasteApp(),
       ),
     );
-    expect(find.text('AI Waste Classifier'), findsOneWidget);
+    expect(find.text('EcoScan AI'), findsOneWidget);
   });
 }

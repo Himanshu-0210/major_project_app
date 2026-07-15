@@ -36,7 +36,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Statistics'),
+        title: const Text('Impact Dashboard'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -74,14 +74,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Summary',
+              'Scan Summary',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -89,7 +89,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildStatItem('Total', total.toString(), Icons.analytics),
-                _buildStatItem('Categories', uniqueLabels.toString(), Icons.category),
+                _buildStatItem(
+                    'Categories', uniqueLabels.toString(), Icons.category),
                 _buildStatItem(
                   'Avg Confidence',
                   '${(avgConfidence * 100).toStringAsFixed(1)}%',
@@ -127,7 +128,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           padding: const EdgeInsets.all(32.0),
           child: Center(
             child: Text(
-              'No classification data yet',
+              'No scan data yet',
               style: TextStyle(color: Colors.grey[600]),
             ),
           ),
@@ -140,14 +141,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Classification Distribution',
+              'Material Mix',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -214,7 +215,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             height: 16,
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
           const SizedBox(width: 8),
@@ -245,14 +246,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Recent Activity',
+              'Recent Scans',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -331,4 +332,3 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     }
   }
 }
-
